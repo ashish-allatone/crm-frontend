@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import TodayAppointmentAction from "./TodayAppointmentAction";
 import { getAppointments, markAppointmentDone, markAppointmentNotDone, rescheduleAppointment } from "../../services/appointmentService";
 import {
   FaCheckCircle,
@@ -505,6 +506,22 @@ const TodayAppointment = () => {
             overflow-x: auto;
           }
         }
+          .today-appointment-table thead th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  min-width: 115px;
+  background: #f2f6fa;
+}
+
+.today-appointment-table tbody .today-appointment-action-cell {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  min-width: 115px;
+  background: #fff;
+  box-shadow: 4px 0 8px rgba(20, 42, 66, 0.05);
+}
       `}</style>
 
       <div className="today-appointment-card">
@@ -530,10 +547,14 @@ const TodayAppointment = () => {
               <select
                 value={entries}
                 aria-label="Number of appointments per page"
+                // onChange={(e) => {
+                //   setEntries(Number(e.target.value));
+                //   setCurrentPage(1);
+                // }}
                 onChange={(e) => {
-                  setEntries(Number(e.target.value));
-                  setCurrentPage(1);
-                }}
+  setSearch(e.target.value);
+  setCurrentPage(1);
+}}
               >
                 <option value={5}>5</option>
                 <option value={10}>10</option>
@@ -629,7 +650,7 @@ const TodayAppointment = () => {
                 ) : (
                   appointments.map((a, index) => (
                     <tr key={a.appointmentId}>
-                      <td>
+                      {/* <td>
                         <div className="dropdown">
                           <button
                             type="button"
@@ -703,8 +724,13 @@ const TodayAppointment = () => {
                               )}
                           </ul>
                         </div>
-                      </td>
-
+                      </td> */}
+                      <TodayAppointmentAction
+  appointment={a}
+  onDone={handleAppointmentDone}
+  onNotDone={handleAppointmentNotDone}
+  onReschedule={handleReschedule}
+/>
                       <td>{(currentPage - 1) * entries + index + 1}</td>
                       <td>{a.lmNo}</td>
                       <td>{a.patientName}</td>

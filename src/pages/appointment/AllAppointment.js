@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import AppointmentAction from "./AppointmentAction";
 import {
   getAppointments,
   deleteAppointment,
@@ -477,6 +478,53 @@ const AllAppointment = () => {
             overflow-x: auto;
           }
         }
+
+
+/* Sticky Action header */
+.all-appointment-table thead th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  min-width: 115px;
+  background: #f2f6fa;
+}
+
+/* Sticky Action cells */
+.all-appointment-table tbody .all-appointment-action-cell {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  min-width: 115px;
+  background: #fff;
+  box-shadow: 4px 0 8px rgba(20, 42, 66, 0.05);
+}
+
+/* Open dropdown cell should appear above other sticky cells */
+.all-appointment-table tbody
+
+
+/* Dropdown menu */
+
+
+/* Row hover */
+.all-appointment-table tbody tr:hover
+.all-appointment-action-cell {
+  background: #f8fbfe;
+}
+
+.appointment-action-portal .dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 9px 12px;
+  font-size: 12px;
+}
+
+.appointment-action-portal .dropdown-item svg {
+  min-width: 14px;
+  font-size: 13px;
+}
+
       `}</style>
 
       <div className="all-appointment-card">
@@ -517,11 +565,14 @@ const AllAppointment = () => {
             <label className="all-appointment-search">
               <span>Search:</span>
               <input
-                type="text"
-                value={search}
-                placeholder="Search appointments..."
-                onChange={(e) => setSearch(e.target.value)}
-              />
+  type="text"
+  value={search}
+  placeholder="Search appointments..."
+  onChange={(e) => {
+    setSearch(e.target.value);
+    setCurrentPage(1);
+  }}
+/>
             </label>
           </div>
 
@@ -553,7 +604,7 @@ const AllAppointment = () => {
                 ) : (
                   appointments.map((a, index) => (
                     <tr key={a.appointmentId}>
-                      <td>
+                      {/* <td>
                         <div className="dropdown">
                           <button
                             className="btn dropdown-toggle all-appointment-action-btn"
@@ -634,7 +685,14 @@ const AllAppointment = () => {
                             )}
                           </ul>
                         </div>
-                      </td>
+                      </td> */}
+                       <AppointmentAction
+      appointment={a}
+      onDone={handleAppointmentDone}
+      onNotDone={handleAppointmentNotDone}
+      onReschedule={handleReschedule}
+      onDelete={handleDelete}
+    />
 
                       <td>{(currentPage - 1) * entries + index + 1}</td>
                       <td>{a.lmNo}</td>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import UpcomingAppointmentAction from "./UpcomingAppointmentAction";
 import {
   getAppointments,
   markAppointmentDone,
@@ -324,6 +325,54 @@ const UpcommingAppointment = () => {
           .upcoming-page .upcoming-toolbar { align-items: flex-start; }
           .upcoming-page .upcoming-footer { align-items: flex-start; }
         }
+
+
+/* Keep Action header fixed during horizontal scroll */
+.upcoming-page .upcoming-table thead th:first-child {
+  position: sticky;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  min-width: 115px;
+  background: #f3f6fa;
+}
+
+/* Keep Action cells fixed during horizontal scroll */
+.upcoming-page .upcoming-table tbody .upcoming-action-cell {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  min-width: 115px;
+  background: #fff;
+  box-shadow: 4px 0 8px rgba(16, 35, 56, 0.06);
+}
+
+/* Keep sticky Action cell's row hover background */
+.upcoming-page .upcoming-table tbody tr:hover
+.upcoming-action-cell {
+  background: #f8fafc;
+}
+
+/* Portal menu appearance */
+.upcoming-action-portal {
+  padding: 6px !important;
+  border: 1px solid #e3e9f0 !important;
+  border-radius: 9px !important;
+  box-shadow: 0 8px 24px rgba(16, 35, 56, 0.13) !important;
+  background: #fff !important;
+}
+
+/* Portal dropdown items */
+.upcoming-action-portal .dropdown-item {
+  padding: 9px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.upcoming-action-portal .dropdown-item:hover {
+  background: #f1f5f9;
+}
+
       `}</style>
 
       <div className="upcoming-card">
@@ -422,7 +471,7 @@ const UpcommingAppointment = () => {
                 ) : (
                   appointments.map((a, index) => (
                     <tr key={a.appointmentId}>
-                      <td>
+                      {/* <td>
                         <div className="dropdown">
                           <button
                             type="button"
@@ -491,7 +540,13 @@ const UpcommingAppointment = () => {
                               )}
                           </ul>
                         </div>
-                      </td>
+                      </td> */}
+                      <UpcomingAppointmentAction
+  appointment={a}
+  onDone={handleAppointmentDone}
+  onNotDone={handleAppointmentNotDone}
+  onReschedule={handleReschedule}
+/>
                       <td>{(currentPage - 1) * entries + index + 1}</td>
                       <td>{a.lmNo || "-"}</td>
                       <td>{a.patientName || "-"}</td>

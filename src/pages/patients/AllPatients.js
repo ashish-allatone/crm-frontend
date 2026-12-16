@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import {
   getPatients,
@@ -6,14 +7,197 @@ import {
 } from "../../services/patientService";
 import { hasPermission } from "../permissionUtil";
 
+import {
+  FaEye,
+  FaEdit,
+  FaCalendarPlus,
+  FaDollarSign,
+  FaBan,
+} from "react-icons/fa";
+
 const AllPatients = () => {
+
+  const PatientActionDropdown = ({ p, navigate, handleDelete }) => {
+  const [open, setOpen] = useState(false);
+  const [position, setPosition] = useState({ top: 0, left: 0 });
+
+  const buttonRef = useRef(null);
+  const menuRef = useRef(null);
+
+  const updatePosition = () => {
+    if (!buttonRef.current) return;
+
+    const rect = buttonRef.current.getBoundingClientRect();
+
+    setPosition({
+      top: rect.bottom + 5,
+      left: rect.left,
+    });
+  };
+
+  const toggleMenu = () => {
+    if (open) {
+      setOpen(false);
+    } else {
+      updatePosition();
+      setOpen(true);
+    }
+  };
+
+  useEffect(() => {
+    if (!open) return;
+
+    const handleScroll = () => {
+      updatePosition();
+    };
+
+    const handleResize = () => {
+      updatePosition();
+    };
+
+    const handleOutsideClick = (event) => {
+      if (
+        buttonRef.current?.contains(event.target) ||
+        menuRef.current?.contains(event.target)
+      ) {
+        return;
+      }
+
+      setOpen(false);
+    };
+
+    window.addEventListener("scroll", handleScroll, true);
+    window.addEventListener("resize", handleResize);
+    document.addEventListener("mousedown", handleOutsideClick);
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll, true);
+      window.removeEventListener("resize", handleResize);
+      document.removeEventListener("mousedown", handleOutsideClick);
+    };
+  }, [open]);
+
+  const closeAndRun = (action) => {
+    setOpen(false);
+    action();
+  };
+
+  return (
+    <div className="ap-action-wrap">
+      <button
+        ref={buttonRef}
+        type="button"
+        className="ap-action-btn"
+        aria-expanded={open}
+        onClick={toggleMenu}
+      >
+        Action
+        <span className="ap-action-caret">▾</span>
+      </button>
+
+      {open &&
+        createPortal(
+          <ul
+            ref={menuRef}
+            className="ap-portal-menu"
+            style={{
+              top: position.top,
+              left: position.left,
+            }}
+          >
+           
+{hasPermission("Patients", "VIEW") && (
+  <li>
+    <button
+      className="ap-portal-item"
+      onClick={() =>
+        closeAndRun(() =>
+          navigate(`/patient-details/${p.id}`)
+        )
+      }
+    >
+      <FaEye className="ap-action-icon" />
+      View Details
+    </button>
+  </li>
+)}
+
+{hasPermission("Patients", "EDIT") && (
+  <li>
+    <button
+      className="ap-portal-item"
+      onClick={() =>
+        closeAndRun(() =>
+          navigate(`/edit-patient/${p.id}`)
+        )
+      }
+    >
+      <FaEdit className="ap-action-icon" />
+      Edit
+    </button>
+  </li>
+)}
+
+{hasPermission("Appointment", "ADD") &&
+  !p.hasAppointment && (
+    <li>
+      <button
+        className="ap-portal-item"
+        onClick={() =>
+          closeAndRun(() =>
+            navigate(`/create-appointment/${p.id}`)
+          )
+        }
+      >
+        <FaCalendarPlus className="ap-action-icon" />
+        Create Appointment
+      </button>
+    </li>
+)}
+
+{hasPermission("Patients", "EDIT") && (
+  <li>
+    <button
+      className="ap-portal-item"
+      onClick={() =>
+        closeAndRun(() =>
+          navigate(`/add-package-price/${p.id}`)
+        )
+      }
+    >
+      <FaDollarSign className="ap-action-icon" />
+      Add Package Price
+    </button>
+  </li>
+)}
+
+{hasPermission("Patients", "EDIT") && (
+  <li>
+    <button
+      className="ap-portal-item text-danger"
+      onClick={() =>
+        closeAndRun(() => handleDelete(p.id))
+      }
+    >
+      <FaBan className="ap-action-icon" />
+      Cancel Registration
+    </button>
+  </li>
+)}
+
+          </ul>,
+          document.body
+        )}
+    </div>
+  );
+};
   const navigate = useNavigate();
 
   const [search, setSearch] = useState("");
   const [entries, setEntries] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
-  const [sortColumn, setSortColumn] = useState("");
-  const [sortDirection, setSortDirection] = useState("asc");
+  const [sortColumn, setSortColumn] = useState("registered");
+const [sortDirection, setSortDirection] = useState("desc");
   const [patients, setPatients] = useState([]);
   const [totalPages, setTotalPages] = useState(0);
 
@@ -103,13 +287,15 @@ const AllPatients = () => {
       font-family: 'Inter', sans-serif;
     }
     .ap-card {
-      width: 100%;
-      overflow: hidden;
-      background: #fff;
-      border: 1px solid #e7ebf2;
-      border-radius: 14px;
-      box-shadow: 0 5px 22px rgba(22, 36, 58, .06);
-    }
+  width: 100%;
+  overflow: hidden;
+
+  background: #fff;
+  border: 1px solid #e7ebf2;
+  border-radius: 14px;
+
+  box-shadow: 0 5px 22px rgba(22, 36, 58, .06);
+}
     .ap-header {
       min-height: 76px;
       padding: 18px 24px;
@@ -209,12 +395,14 @@ const AllPatients = () => {
       transition: .2s ease;
     }
     .ap-table-wrap {
-      width: 100%;
-      overflow: auto;
-      max-height: 700px;
-      border: 1px solid #e7ebf1;
-      border-radius: 10px;
-    }
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-height: none;
+
+  border: 1px solid #e7ebf1;
+  border-radius: 10px;
+}
     .ap-table {
       width: 100%;
       min-width: 1450px;
@@ -261,7 +449,77 @@ const AllPatients = () => {
     }
     .ap-status-active { background: #e8f5ee; color: #24734b; }
     .ap-status-cancelled { background: #fceced; color: #b33c46; }
-    .ap-action-wrap { position: relative; }
+    .ap-action-wrap {
+  position: relative;
+}
+
+.ap-action-caret {
+  margin-left: 7px;
+  font-size: 11px;
+}
+
+.ap-portal-menu {
+  position: fixed !important;
+  z-index: 99999 !important;
+
+  min-width: 190px;
+  margin: 0;
+  padding: 6px;
+
+  list-style: none;
+  background: #fff;
+
+  border: 1px solid #e1e7ef;
+  border-radius: 9px;
+
+  box-shadow: 0 10px 28px rgba(20, 38, 60, .14);
+}
+
+.ap-portal-item {
+  display: block;
+  width: 100%;
+
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+
+  background: transparent;
+  color: #40536c;
+
+  text-align: left;
+  font-family: inherit;
+  font-size: 12px;
+
+  cursor: pointer;
+}
+
+.ap-action-icon {
+  width: 14px;
+  min-width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+
+.ap-portal-item {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ap-portal-item:hover {
+  background: #f0f4f9;
+  color: #193b60;
+}
+
+.ap-dropdown {
+  z-index: 1055;
+  min-width: 190px;
+  padding: 6px;
+  border: 1px solid #e1e7ef;
+  border-radius: 9px;
+  box-shadow: 0 10px 28px rgba(20, 38, 60, .14);
+}
     .ap-action-btn {
       min-height: 31px;
       padding: 5px 10px;
@@ -476,14 +734,15 @@ const AllPatients = () => {
                   patients.map((p) => (
                     <tr key={p.id}>
                       <td>
-                        <div className="dropdown ap-action-wrap">
+                        {/* <div className="dropdown ap-action-wrap">
                           <button
-                            className="ap-action-btn dropdown-toggle"
-                            data-bs-toggle="dropdown"
-                            aria-expanded="false"
-                          >
-                            Action
-                          </button>
+  className="ap-action-btn dropdown-toggle"
+  data-bs-toggle="dropdown"
+  data-bs-display="static"
+  aria-expanded="false"
+>
+  Action
+</button>
 
                           <ul className="dropdown-menu ap-dropdown">
                             {hasPermission("Patients", "VIEW") && (
@@ -541,7 +800,12 @@ const AllPatients = () => {
                               </li>
                             )}
                           </ul>
-                        </div>
+                        </div> */}
+                          <PatientActionDropdown
+    p={p}
+    navigate={navigate}
+    handleDelete={handleDelete}
+  />
                       </td>
 
                       <td>

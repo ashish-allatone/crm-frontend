@@ -50,7 +50,19 @@ const TestMaster = () => {
     return sortDirection === "asc" ? "↑" : "↓";
   };
 
-  const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
+  // Pagination - show only nearby pages, same as Diagnostic Center
+const getPageNumbers = () => {
+  const pages = [];
+
+  const startPage = Math.max(1, currentPage - 2);
+  const endPage = Math.min(totalPages, currentPage + 2);
+
+  for (let i = startPage; i <= endPage; i++) {
+    pages.push(i);
+  }
+
+  return pages;
+};
 
   const styles = `
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
@@ -229,7 +241,7 @@ const TestMaster = () => {
                 className="tm-select"
                 value={entries}
                 onChange={(e) => {
-                  setEntries(e.target.value);
+                  setEntries(Number(e.target.value));
                   setCurrentPage(1);
                 }}
                 aria-label="Number of entries to display"
@@ -345,7 +357,7 @@ const TestMaster = () => {
                   </button>
                 </li>
 
-                {pageNumbers.map((num) => (
+                {getPageNumbers().map((num) => (
                   <li key={num}>
                     <button
                       className={`tm-page-btn ${currentPage === num ? "tm-active" : ""}`}
