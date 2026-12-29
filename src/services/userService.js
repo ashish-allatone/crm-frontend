@@ -34,3 +34,9 @@ export const toggleStatus = (id) =>
 
 export const getCurrentUser = () =>
   api.get("/users/me");
+
+// UPDATE TWO-FACTOR AUTHENTICATION
+export const updateTwoFactorStatus = (id, enabled) =>
+  api.patch(`/users/${id}/two-factor`, null, {
+    params: { enabled },
+  });

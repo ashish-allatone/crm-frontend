@@ -59,6 +59,7 @@ import AddDiagnosticCenter from "./pages/master/diagnosticCenter/AddDiagnosticCe
 import EditDiagnosticCenter from "./pages/master/diagnosticCenter/EditDiagnosticCenter";
 
 import IdleTimeout from "./components/IdleTimeout";
+import AuditLogs from "./pages/audit/AuditLogs";
 export default function AppContent() {
 
     const location = useLocation();
@@ -281,6 +282,8 @@ export default function AppContent() {
                     <Route path="/test-report-upload/:id" element={<ProtectedRoute><TestReportUpload /></ProtectedRoute>} />
                     <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
                     <Route path="/add-invoice/:id" element={<ProtectedRoute><AddInvoice /></ProtectedRoute>} />
+
+                    <Route path="/audit-logs" element={<ProtectedRoute><AuditLogs /></ProtectedRoute>} />
             
                   </Routes>
 

@@ -8,6 +8,8 @@ import {
   updateUser,
   changePassword,
   toggleStatus,
+  updateTwoFactorStatus,
+  getCurrentUser,
 } from "../../../services/userService";
 
 import { getOrganizationsAll } from "../../../services/organizationService";
@@ -604,6 +606,9 @@ const Users = () => {
   const [consentChecked, setConsentChecked] = useState(false);
   const [loadingConsent, setLoadingConsent] = useState(false);
 
+  const [isAdmin, setIsAdmin] = useState(false);
+const [updatingTwoFactorIds, setUpdatingTwoFactorIds] = useState([]);
+
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
@@ -652,6 +657,23 @@ const Users = () => {
       .then((res) => setOrganizations(res.data.data || []))
       .catch(console.error);
   }, []);
+
+  useEffect(() => {
+  getCurrentUser()
+    .then((res) => {
+      const currentUser = res.data?.data;
+
+      const admin = currentUser?.roles?.some(
+        (role) => role.name?.toLowerCase() === "admin"
+      );
+
+      setIsAdmin(Boolean(admin));
+    })
+    .catch((error) => {
+      console.error("Unable to identify logged-in user:", error);
+      setIsAdmin(false);
+    });
+}, []);
 
   /* -------------------------------- Sorting -------------------------------- */
 
@@ -813,6 +835,44 @@ const Users = () => {
     }
   };
 
+
+const handleTwoFactorToggle = async (user, enabled) => {
+  const userId = user.id;
+
+  try {
+    setUpdatingTwoFactorIds((prev) => [...prev, userId]);
+
+    const res = await updateTwoFactorStatus(userId, enabled);
+
+    setUsers((prev) =>
+      prev.map((u) =>
+        u.id === userId
+          ? { ...u, twoFactorEnabled: enabled }
+          : u
+      )
+    );
+
+    alert(
+      res.data?.message ||
+      `Two-factor authentication ${enabled ? "enabled" : "disabled"} successfully`
+    );
+
+  } catch (error) {
+    console.error("Two-factor update failed:", error);
+
+    alert(
+      error.response?.data?.message ||
+      "Unable to update two-factor authentication."
+    );
+
+  } finally {
+    setUpdatingTwoFactorIds((prev) =>
+      prev.filter((id) => id !== userId)
+    );
+  }
+};
+
+
   return (
     <>
       <style>{usersStyles}</style>
@@ -947,13 +1007,15 @@ const Users = () => {
                         {getArrow("organization")}
                       </span>
                     </th>
+
+                    {isAdmin && <th>Two-Factor Authentication</th>}
                   </tr>
                 </thead>
 
                 <tbody>
                   {users.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="up-empty">
+                      <td colSpan={isAdmin ? 7 : 6} className="up-empty">
                         No users found.
                       </td>
                     </tr>
@@ -1019,6 +1081,33 @@ const Users = () => {
                               ? "All Organizations"
                               : u.organization?.organizationName}
                         </td>
+
+{isAdmin && (
+  <td>
+    <div className="form-check form-switch mb-0">
+      <input
+        className="form-check-input"
+        type="checkbox"
+        role="switch"
+        id={`twoFactor-${u.id}`}
+        checked={u.twoFactorEnabled === true}
+        disabled={updatingTwoFactorIds.includes(u.id)}
+        onChange={(e) =>
+          handleTwoFactorToggle(u, e.target.checked)
+        }
+      />
+
+      <label
+        className="form-check-label"
+        htmlFor={`twoFactor-${u.id}`}
+        style={{ cursor: "pointer", fontSize: "12px" }}
+      >
+        {u.twoFactorEnabled === true ? "Enabled" : "Disabled"}
+      </label>
+    </div>
+  </td>
+)}
+
                       </tr>
                     ))
                   )}

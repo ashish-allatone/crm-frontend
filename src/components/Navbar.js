@@ -16,6 +16,7 @@ import {
   FaBars,
   FaTimes,
   FaChevronDown,
+  FaClipboardList
 } from "react-icons/fa";
 
 import "../styles/navbar.css";
@@ -46,6 +47,10 @@ const Navbar = () => {
     hasPermission("Currency", "VIEW");
 
   const canViewReports = hasPermission("Patients", "VIEW");
+
+  const isAdmin = user?.roles?.some(
+  (role) => role.name?.toLowerCase() === "admin"
+);
 
   // Fetch logged-in user — existing API preserved
   useEffect(() => {
@@ -207,6 +212,14 @@ const Navbar = () => {
                 </div>
               </li>
             )}
+            {isAdmin && (
+  <li className="crm-nav-item">
+    <Link to="/audit-logs" className={navLinkClass("/audit-logs")}>
+      <FaClipboardList />
+      <span>Audit Logs</span>
+    </Link>
+  </li>
+)}
           </ul>
 
           {/* PROFILE */}
